@@ -115,17 +115,42 @@ function leave(music, then) {
   });
 }
 
+
 function mainMenu(music, cur = 0) {
   const menu = instance_create(MENU_X, MENU_Y, 'obj_sim_heartmenu');
-  menu.setup(['BEGIN', 'PRACTICE', 'EQUIPMENT', 'OPTIONS'], (i, m) => {
+  menu.setup(['BEGIN', 'PRACTICE', 'EQUIPMENT', 'OPTIONS', 'RUDE BUSTER'], (i, m) => {
     if (i == 0) return leave(music, () => S.startGersonFight());
     instance_destroy(m);
     if (i == 1) practiceMenu(music);
     if (i == 2) equipmentMenu(music);
     if (i == 3) optionsMenu(music);
+    if (i == 4) rudeBusterMenu(music);
   }, 'fnt_mainbig', 28);
   menu.cur = cur;
 }
+
+function rudeBusterMenu(music, cur = 0) {
+  const menu = instance_create(MENU_X, MENU_Y, 'obj_sim_heartmenu');
+
+  const back = m => {
+    instance_destroy(m);
+    mainMenu(music, 4);
+  };
+
+  menu.setup([
+    'NORMAL (AUTO RETURN)',
+    'ATTACK SANDBOX',
+    'BACK',
+  ], (i, m) => {
+    if (i == 0) return leave(music, () => S.startGersonFight());
+    if (i == 1) return leave(music, () => SB.startSandbox(new URLSearchParams()));
+    back(m);
+  }, 'fnt_mainbig', 28);
+
+  menu.cur = cur;
+  menu.onBack = back;
+}
+
 
 // Practice: dodge the fight's attacks in order; see startPractice in src/debug/sandbox.js.
 G.practice = G.practice || { start: 0, hp: 0 };
