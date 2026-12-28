@@ -105,7 +105,7 @@ export function startTitle() {
   mainMenu(music);
 }
 
-const MENU_X = 236, MENU_Y = 318;
+const MENU_X = 236, MENU_Y = 290;
 
 function leave(music, then) {
   mus_volume(music, 0, 20);
