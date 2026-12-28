@@ -143,7 +143,7 @@ function rudeBusterMenu(music, cur = 0) {
     'BACK',
   ], (i, m) => {
     if (i == 0) return leave(music, () => S.startGersonFight());
-    if (i == 1) return leave(music, () => SB.startSandbox(new URLSearchParams()));
+    if (i == 1) return leave(music, () => SB.startSandbox(new URLSearchParams('attack=0')));
     back(m);
   }, 'fnt_mainbig', 28);
 
