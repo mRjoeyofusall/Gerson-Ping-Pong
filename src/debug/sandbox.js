@@ -431,6 +431,105 @@ class SandboxController extends tagParent('obj_battlecontroller') {
 }
 defineObject('obj_sandboxcontroller', SandboxController);
 
+// ---------------------------------------------------------------- Rude Buster rally mode
+class RudeBusterController extends SandboxController {
+  create() {
+    super.create();
+    this.started = false;
+    this.rally = 0;
+  }
+
+  step() {
+    const gerson = instancesOf('obj_hammer_of_justice_enemy')[0];
+    const susie = instancesOf('obj_herosusie')[0];
+
+    if (!gerson || !susie) return;
+
+    global.chemg_god_mode = 1;
+    global.turntimer = 999999;
+
+    if (!this.started) {
+      global.targeted = arr(3);
+      global.myfight = -1;
+      global.sp = 4;
+
+      if (!instance_exists('obj_darkener')) {
+        instance_create(0, 0, 'obj_darkener');
+      }
+
+      global.mnfight = 1.5;
+
+      Object.assign(gerson, {
+        talked: 1,
+        attacked: 1,
+        rtimer: 0,
+        attackcon: 0,
+        state: 0,
+        endcon: 0,
+        end_cutscene_version: 0,
+        postenemyturnevent: 6,
+        introtalkcon: -1,
+        reachedendphase: 0,
+        have_used_final_attack: false,
+        rudebusterhitcount: 0,
+        rudebusterhitcountmax: 999999,
+        susiehitbyrudebustercount: 0,
+        susiehitbyrudebustercon: 0,
+        rudebusterdelay: 0,
+        swingtimer: 0,
+        sprite_index: 'spr_gerson_idle',
+        image_speed: 1 / 6
+      });
+
+      // Start the first Rude Buster projectile.
+      const blast = instance_create(
+        gerson.x - 40,
+        gerson.y + 20,
+        'obj_gerson_rudebuster'
+      );
+
+      blast.battlemode = 0;
+      blast.target = susie;
+      blast.image_alpha = 1;
+
+      snd_play('snd_rudebuster_swing');
+
+      this.started = true;
+    }
+
+    // Automatically make Susie return the projectile.
+    for (const b of instancesOf('obj_gerson_rudebuster')) {
+      if (
+        b.susieattackcon === 0 &&
+        b.hurtflashalpha === 0 &&
+        b.explode === 0 &&
+        b.x < G.camX + 330
+      ) {
+        b.buffer_z = 2;
+      }
+    }
+
+    this.rally = gerson.rudebusterhitcount;
+  }
+
+  drawEnd() {
+    const x = G.camX + 40;
+    const y = G.camY + 370;
+
+    draw_set_font('fnt_mainbig');
+    draw_set_halign(fa_left);
+    draw_set_color(0xffffff);
+    draw_text(x, y, `RALLY: ${this.rally}`);
+
+    draw_set_font('fnt_main');
+    draw_text(x, y + 28, 'NORMAL AUTO RETURN');
+
+    draw_set_alpha(1);
+  }
+}
+
+defineObject('obj_rudebustercontroller', RudeBusterController);
+
 // ---------------------------------------------------------------- practice mode
 
 // Bad Time Simulator style: dodge each attack of the real fight in order. Losing the whole
@@ -633,6 +732,16 @@ export function startPractice({ start = 0, hp = 90 } = {}) {
   ctl.fullRun = first === 0 && HP_MULTIPLIER[hp] !== undefined;
   ctl.best = getBest(hp);
   ctl.toggleMusic();
+}
+
+export function startRudeBuster() {
+  gotoRoom();
+  ensureMusic('ch4_extra_boss.ogg');
+
+  const ctl = setupArena('obj_rudebustercontroller', 0);
+
+  ctl.toggleMusic();
+  window.sandbox = ctl;
 }
 
 // ---------------------------------------------------------------- entry points
