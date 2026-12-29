@@ -119,7 +119,7 @@ function leave(music, then) {
 function mainMenu(music, cur = 0) {
   const menu = instance_create(MENU_X, MENU_Y, 'obj_sim_heartmenu');
   menu.setup(['BEGIN', 'PRACTICE', 'EQUIPMENT', 'OPTIONS', 'RUDE BUSTER'], (i, m) => {
-    if (i == 0) return leave(music, () => S.startGersonFight());
+    if (i == 0) return leave(music, () => SB.startRudeBuster());
     instance_destroy(m);
     if (i == 1) practiceMenu(music);
     if (i == 2) equipmentMenu(music);
